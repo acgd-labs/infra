@@ -81,7 +81,8 @@ jobs:
         if: inputs.health_only
         shell: bash
         run: |
-          if terraform plan -input=false -no-color -out=tfplan -target=cloudflare_workers_script.existing_apps -target=cloudflare_d1_database.health_nutrition -target=cloudflare_workers_script.health_app 2>plan-error.log; then
+          if terraform plan -input=false -no-color -out=tfplan -target=cloudflare_workers_script.existing_apps -target=cloudflare_d1_database.health_nutrition -target=cloudflare_workers_script.health_app >/dev/null 2>plan-error.log; then
+            echo "Terraform plan succeeded (verbose output suppressed for public logs; see summary below)."
             exit 0
           fi
           error_summary=$(grep -A 10 -m 1 -E '(^Error:|^│ Error:)' plan-error.log | sed -E 's/([Tt]oken|[Ss]ecret|[Pp]assword|[Aa]uthorization)([=: ]+)[^ ,"]+/\1\2[REDACTED]/g')
@@ -94,7 +95,19 @@ jobs:
 
       - name: Create full plan
         if: "!inputs.health_only"
-        run: terraform plan -input=false -no-color -out=tfplan
+        shell: bash
+        run: |
+          if terraform plan -input=false -no-color -out=tfplan >/dev/null 2>plan-error.log; then
+            echo "Terraform plan succeeded (verbose output suppressed for public logs; see summary below)."
+            exit 0
+          fi
+          error_summary=$(grep -A 10 -m 1 -E '(^Error:|^│ Error:)' plan-error.log | sed -E 's/([Tt]oken|[Ss]ecret|[Pp]assword|[Aa]uthorization)([=: ]+)[^ ,"]+/\1\2[REDACTED]/g')
+          if [ -z "$error_summary" ]; then
+            error_summary=$(tail -n 10 plan-error.log | sed -E 's/([Tt]oken|[Ss]ecret|[Pp]assword|[Aa]uthorization)([=: ]+)[^ ,"]+/\1\2[REDACTED]/g')
+          fi
+          echo "$error_summary" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do echo "::error::$line"; done <<< "$error_summary"
+          exit 1
 
       - name: Summarize resource actions safely
         shell: bash
@@ -130,4 +143,18 @@ jobs:
 
       - name: Apply reviewed plan
         if: inputs.apply
-        run: terraform apply -input=false -no-color tfplan
+        shell: bash
+        run: |
+          if terraform apply -input=false -no-color tfplan >apply.log 2>&1; then
+            apply_summary=$(grep -E '^Apply complete!' apply.log || echo "Apply complete.")
+            echo "$apply_summary"
+            echo "$apply_summary" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          error_summary=$(grep -A 12 -m 1 -E '(^Error:|^│ Error:)' apply.log | sed -E 's/([Tt]oken|[Ss]ecret|[Pp]assword|[Aa]uthorization)([=: ]+)[^ ,"]+/\1\2[REDACTED]/g')
+          if [ -z "$error_summary" ]; then
+            error_summary=$(tail -n 12 apply.log | sed -E 's/([Tt]oken|[Ss]ecret|[Pp]assword|[Aa]uthorization)([=: ]+)[^ ,"]+/\1\2[REDACTED]/g')
+          fi
+          echo "$error_summary" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do echo "::error::$line"; done <<< "$error_summary"
+          exit 1
