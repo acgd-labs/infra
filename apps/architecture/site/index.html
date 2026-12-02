@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0c0e">
-  <meta name="description" content="How GD Labs runs five Cloudflare Workers, Zero Trust access, D1, KV, and SQLite Durable Objects under Terraform.">
+  <meta name="description" content="How GD Labs runs four Cloudflare Workers, Zero Trust access, D1, and KV under Terraform.">
   <title>GD Labs · Platform Architecture</title>
   <link rel="icon" href="assets/logo.jpg" type="image/jpeg">
   <link rel="apple-touch-icon" href="assets/logo.jpg">
@@ -19,7 +19,6 @@
       </a>
       <nav class="gd-app-nav" aria-label="GD Labs apps">
         <a href="https://gencdogus.net/">Home</a>
-        <a href="https://journal.gencdogus.net/">Journal</a>
         <a href="https://health.gencdogus.net/">Health</a>
         <a href="https://finance.gencdogus.net/">Finance</a>
         <a href="https://architecture.gencdogus.net/" aria-current="page">Architecture</a>
@@ -34,21 +33,21 @@
         </div>
         <h1>How gencdogus.net is built</h1>
         <p class="lede">
-          GD Labs runs as five small Cloudflare Workers managed from one Terraform configuration. Public pages stay static or stateless; private tools sit behind Cloudflare Access with isolated storage and separate machine-ingestion hostnames.
+          GD Labs runs as four small Cloudflare Workers managed from one Terraform configuration. Public pages stay static or stateless; private tools sit behind Cloudflare Access with isolated storage and separate machine-ingestion hostnames.
         </p>
 
         <dl class="facts" aria-label="Platform summary">
           <div>
             <dt>Workers</dt>
-            <dd>5 live</dd>
+            <dd>4 live</dd>
           </div>
           <div>
             <dt>Custom domains</dt>
-            <dd>8 routes</dd>
+            <dd>6 routes</dd>
           </div>
           <div>
             <dt>Storage</dt>
-            <dd>2 KV · 1 D1 · 1 DO</dd>
+            <dd>2 KV · 1 D1</dd>
           </div>
           <div>
             <dt>Deployment</dt>
@@ -72,7 +71,7 @@
             <p class="block-sub">Every active Worker in the account, its access boundary, and what it reads or writes.</p>
           </div>
           <div class="filter-group" role="group" aria-label="Filter services">
-            <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All (5)</button>
+            <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All (4)</button>
             <button type="button" class="filter-btn" data-filter="public" aria-pressed="false">Public</button>
             <button type="button" class="filter-btn" data-filter="private" aria-pressed="false">Zero Trust</button>
             <button type="button" class="filter-btn" data-filter="stateful" aria-pressed="false">Stateful</button>
@@ -108,21 +107,6 @@
                 <td><span class="tag tag-public">Public</span></td>
                 <td>Workers Static Assets (<code>apps/architecture/site</code>)</td>
               </tr>
-              <tr data-tags="all private stateful">
-                <th scope="row">
-                  <a href="https://journal.gencdogus.net/">Journal</a>
-                  <span class="sub-code">gencdogus-journal</span>
-                </th>
-                <td>
-                  <code>journal.gencdogus.net</code>
-                  <span class="sub-code">journal-ingest.gencdogus.net</span>
-                </td>
-                <td>
-                  <span class="tag tag-private">Zero Trust</span>
-                  <span class="sub-code">+ Ingest secret</span>
-                </td>
-                <td>SQLite Durable Object (<code>TRADER_DO</code>)</td>
-              </tr>
               <tr data-tags="all public stateful">
                 <th scope="row">
                   <a href="https://health.gencdogus.net/">Health</a>
@@ -157,7 +141,7 @@
           </table>
         </div>
         <p class="footnote">
-          Retired services (<code>gencdogus-ai</code>, <code>gencdogus-admin</code>, and <code>gencdogus-trader</code>) have been removed from both source and Terraform state.
+          Retired services (<code>gencdogus-ai</code>, <code>gencdogus-admin</code>, <code>gencdogus-journal</code>, and <code>gencdogus-trader</code>) have been removed from both source and Terraform state.
         </p>
       </section>
 
@@ -173,7 +157,6 @@
           <button type="button" role="tab" class="path-tab is-active" data-flow="public" aria-selected="true">Public site</button>
           <button type="button" role="tab" class="path-tab" data-flow="private" aria-selected="false">Private app</button>
           <button type="button" role="tab" class="path-tab" data-flow="muse" aria-selected="false">Muse nutrition ingest</button>
-          <button type="button" role="tab" class="path-tab" data-flow="nt8" aria-selected="false">NinjaTrader sync</button>
         </div>
 
         <div class="flow-panel" id="flowPanel">
@@ -223,14 +206,6 @@
         <div class="cards-grid">
           <article class="info-card">
             <div class="card-top">
-              <h3>SQLite Durable Object</h3>
-              <code>TRADER_DO</code>
-            </div>
-            <p>Used by <strong>Journal</strong> for live account snapshots and trade history. A single Durable Object serializes writes and enforces monotonic sequence checks so out-of-order desktop packets cannot overwrite newer state.</p>
-          </article>
-
-          <article class="info-card">
-            <div class="card-top">
               <h3>Cloudflare D1</h3>
               <code>NUTRITION_DB</code>
             </div>
@@ -247,10 +222,18 @@
 
           <article class="info-card">
             <div class="card-top">
+              <h3>Workers Static Assets</h3>
+              <code>gencdogus-architecture</code>
+            </div>
+            <p>Serves versioned HTML, CSS, JS, and docs directly from Cloudflare's edge network with zero runtime compute or database dependencies.</p>
+          </article>
+
+          <article class="info-card">
+            <div class="card-top">
               <h3>Zero Trust + Split Ingest</h3>
               <code>Cloudflare Access</code>
             </div>
-            <p>Human dashboards verify identity at the edge via Cloudflare Access before invoking app logic. Machine pushes use dedicated <code>*-ingest</code> hostnames with constant-time secret verification and strict body limits.</p>
+            <p>Private dashboards (<strong>Finance</strong>) verify identity at the edge via Cloudflare Access before invoking app logic. Machine pushes use dedicated <code>*-ingest</code> hostnames with constant-time token verification and strict body limits.</p>
           </article>
         </div>
       </section>
@@ -268,7 +251,7 @@
             <span class="pipe-stage">1. Push / PR</span>
             <div>
               <strong>Offline CI (<code>ci.yml</code>)</strong>
-              <p>Runs the Node.js test suite (Health, Journal, Finance), compiles Worker bundles via Wrangler dry-run into <code>.build/</code>, and checks <code>terraform fmt</code> + <code>terraform validate</code> without needing cloud secrets.</p>
+              <p>Runs the Node.js test suite (Health and Finance), compiles Worker bundles via Wrangler dry-run into <code>.build/</code>, and checks <code>terraform fmt</code> + <code>terraform validate</code> without needing cloud secrets.</p>
             </div>
           </li>
           <li>

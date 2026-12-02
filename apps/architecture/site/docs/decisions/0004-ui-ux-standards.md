@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-01
-- **Scope:** All GD Labs web surfaces (`apps/landing`, `apps/health`, `apps/finance`, `apps/journal`, `apps/architecture`, and `apps/shared/ui.js`)
+- **Scope:** All GD Labs web surfaces (`apps/landing`, `apps/health`, `apps/finance`, `apps/architecture`, and `apps/shared/ui.js`)
 
 ## Context
 

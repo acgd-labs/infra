@@ -4,9 +4,8 @@
   "type": "module",
   "scripts": {
     "build:workers": "node scripts/build-workers.mjs",
-    "test": "npm run test:health && npm run test:journal && npm run test:finance",
+    "test": "npm run test:health && npm run test:finance",
     "test:health": "node --test apps/health/tests/unit.test.cjs apps/health/tests/integration.test.cjs apps/health/tests/meals.test.cjs",
-    "test:journal": "node --test apps/journal/tests/*.test.js",
     "test:finance": "node --test apps/finance/tests/*.test.js"
   },
   "devDependencies": {

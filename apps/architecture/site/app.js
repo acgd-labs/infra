@@ -30,10 +30,10 @@ const flowContent = {
       },
       {
         title: "App Worker + binding",
-        copy: "Renders the UI and reads only its bound store (KV or Durable Object)."
+        copy: "Renders the UI and reads only its bound store (FINANCE_DATA KV)."
       }
     ],
-    host: "journal.gencdogus.net, finance.gencdogus.net",
+    host: "finance.gencdogus.net",
     auth: "Cloudflare Zero Trust identity required on every request; no-store cache headers.",
     why: "Edge authentication keeps auth boilerplate out of app Workers and blocks unauthorized probes early."
   },
@@ -54,26 +54,7 @@ const flowContent = {
     ],
     host: "health-ingest.gencdogus.net",
     auth: "Bearer token (HEALTH_INGEST_TOKEN) + 64 KiB body cap + strict schema validation.",
-    why: "Splitting ingestion onto its own hostname avoids browser-login redirects for automated posts."
-  },
-  nt8: {
-    steps: [
-      {
-        title: "NinjaTrader AddOn",
-        copy: "Captures read-only account balances, fills, and positions from the desktop session."
-      },
-      {
-        title: "Ingest hostname",
-        copy: "Posts signed snapshots to journal-ingest.gencdogus.net with a monotonic sequence number."
-      },
-      {
-        title: "SQLite TraderAccountDO",
-        copy: "Rejects out-of-order packets (409) and persists the latest state for the Journal UI."
-      }
-    ],
-    host: "journal-ingest.gencdogus.net",
-    auth: "Shared ingest secret header (X-Trader-Ingest-Secret) + read-only safety tests in CI.",
-    why: "A single Durable Object serializes snapshot writes and guarantees clean ordering."
+    why: "Splitting ingestion onto its own hostname keeps write endpoints isolated from public UI routes."
   }
 };
 

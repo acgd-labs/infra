@@ -29,7 +29,6 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
-      TF_VAR_journal_ingest_secret: ${{ secrets.JOURNAL_INGEST_SECRET }}
       TF_VAR_health_ingest_token: ${{ secrets.HEALTH_INGEST_TOKEN }}
       TF_IN_AUTOMATION: "true"
 

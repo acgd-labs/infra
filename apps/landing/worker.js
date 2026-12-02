@@ -426,9 +426,7 @@ const SHARED_HEAD = (title, description, path = '/') => `
     }
     .home-page .product-card:nth-of-type(1) { grid-column: 1; grid-row: 1; }
     .home-page .product-card:nth-of-type(2) { grid-column: 3; grid-row: 1; }
-    .home-page .product-card:nth-of-type(3) { grid-column: 1; grid-row: 2; }
-    .home-page .product-card:nth-of-type(4) { grid-column: 3; grid-row: 2; }
-    .home-page .product-card:nth-of-type(5) { grid-column: 2; grid-row: 3; justify-self: center; }
+    .home-page .product-card:nth-of-type(3) { grid-column: 2; grid-row: 3; justify-self: center; width: min(100%, 260px); }
     .home-page .product-icon {
       width: 40px; height: 40px; flex: 0 0 40px;
       display: grid; place-items: center; border-radius: 13px;
@@ -781,10 +779,6 @@ function renderHomeHtml(colo) {
           <div class="hub-mark"><img src="/logo.jpg" alt="GD Labs"></div>
           <span>YOUR WORKSPACE<br>CONNECTED BY DESIGN</span>
         </div>
-        <a class="product-card gd-focus-item" href="https://journal.gencdogus.net" aria-label="Open Journal workspace">
-          <span class="product-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M8 19.5V7.5a3 3 0 0 1 3-3M9 9h7M9 13h7"/></svg></span>
-          <span><strong>Journal</strong><small>Daily journal &amp; notes</small></span><svg class="product-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M7 7h10v10"/></svg>
-        </a>
         <a class="product-card gd-focus-item" href="https://health.gencdogus.net" aria-label="Open Health workspace">
           <span class="product-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h4l2.2-6 4.1 12 2.1-6H21"/></svg></span>
           <span><strong>Health</strong><small>Training &amp; progress</small></span><svg class="product-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M7 7h10v10"/></svg>
@@ -998,7 +992,7 @@ function renderTermsHtml() {
       <p>Public endpoints are provided for engineering evaluation and institutional demonstration. Unauthorized penetration testing, reverse engineering of private binaries, or automated vulnerability probing is strictly prohibited.</p>
 
       <h2>2. Private Applications &amp; Telemetry</h2>
-      <p>Subdomains including journal.gencdogus.net, health.gencdogus.net, and finance.gencdogus.net are private systems guarded behind Cloudflare Zero Trust and cryptographic authentication. Access without explicit authorization constitutes a violation of these terms.</p>
+      <p>Subdomains including finance.gencdogus.net are private systems guarded behind Cloudflare Zero Trust and cryptographic authentication. Access without explicit authorization constitutes a violation of these terms.</p>
 
       <h2>3. Disclaimer &amp; Liability</h2>
       <p>All services are provided on an &ldquo;as is&rdquo; basis without warranties of any kind. Financial telemetry displayed within trading applications is for personal analytical reference only and does not constitute financial advice.</p>

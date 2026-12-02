@@ -13,11 +13,6 @@ variable "zone_name" {
   type        = string
 }
 
-variable "owner_email" {
-  description = "Primary owner email address authorized for private Workers and Cloudflare Access."
-  type        = string
-}
-
 variable "access_org_domain" {
   description = "Cloudflare Zero Trust App Launcher domain (e.g. myteam.cloudflareaccess.com)."
   type        = string
@@ -30,11 +25,6 @@ variable "workers_dev_subdomain" {
 
 variable "access_idp_id" {
   description = "Cloudflare Access identity provider UUID allowed on protected apps."
-  type        = string
-}
-
-variable "trader_do_namespace_id" {
-  description = "Existing Durable Object namespace ID bound to the Journal Worker."
   type        = string
 }
 
@@ -55,13 +45,6 @@ variable "worker_versions" {
     deployment_id      = string
     compatibility_date = string
   }))
-}
-
-variable "journal_ingest_secret" {
-  description = "Optional secret used by the Journal ingestion endpoint. Set only when rotating the NinjaTrader client and Worker together."
-  type        = string
-  sensitive   = true
-  default     = ""
 }
 
 variable "health_ingest_token" {

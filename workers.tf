@@ -123,39 +123,6 @@ removed {
   }
 }
 
-# Import scripts under superseded names only while they remain in the legacy
-# map. Removing a name retires that old script through Terraform.
-resource "cloudflare_workers_script" "legacy_apps" {
-  for_each    = local.legacy_worker_scripts
-  account_id  = var.cloudflare_account_id
-  script_name = each.key
-
-  compatibility_date = each.value.compatibility_date
-  main_module        = each.value.main_module
-  content_file       = each.value.content_file
-  content_sha256     = each.value.content_file == null ? null : filesha256(each.value.content_file)
-  assets             = each.value.assets
-  bindings           = each.value.bindings
-  bindings_inherit   = each.value.bindings_inherit
-  force              = each.value.force
-
-  # Retire legacy scripts only after the Journal's Durable Object transfer has
-  # committed. Cloudflare rejects deleting a Worker while it owns a namespace
-  # still referenced by another Worker.
-  depends_on = [cloudflare_workers_script.new_apps["gencdogus-journal"]]
-
-  lifecycle {
-    # Keep the imported script payload intact while staging its deletion.
-    ignore_changes = [
-      compatibility_date,
-      compatibility_flags,
-      content_type,
-      files,
-      body_part,
-    ]
-  }
-}
-
 resource "cloudflare_workers_kv_namespace" "app_data" {
   for_each   = local.kv_namespaces
   account_id = var.cloudflare_account_id

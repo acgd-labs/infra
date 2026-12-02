@@ -114,10 +114,11 @@ test('Integration: GET / serves HTML with security and cache-busting headers', a
   assert.ok(html.includes('Toggle Theme'), 'HTML must include theme toggle');
   assert.ok(html.includes('@media (min-width: 900px)'), 'Desktop screens must use the wider Health layout');
   assert.ok(html.includes('max-width: min(100%, 1480px)'), 'Desktop Health content must not keep the phone-only width cap');
-  for (const app of ['gencdogus.net/', 'journal.gencdogus.net/', 'health.gencdogus.net/', 'finance.gencdogus.net/', 'architecture.gencdogus.net/']) {
+  for (const app of ['gencdogus.net/', 'health.gencdogus.net/', 'finance.gencdogus.net/', 'architecture.gencdogus.net/']) {
     assert.ok(html.includes(`https://${app}`), `Health header must include the ${app} app link`);
   }
   assert.ok(!html.includes('ai.gencdogus.net'), 'Retired AI app link must not appear in Health header');
+  assert.ok(!html.includes('journal.gencdogus.net'), 'Retired Journal app link must not appear in Health header');
   assert.ok(html.includes('&#127947; Workout'), 'Workout tab icon must render from a valid HTML entity');
   assert.ok(html.includes('&#129367; Meals &amp; Nutrition'), 'Meals tab icon must render from a valid HTML entity');
   assert.ok(!html.includes('&#8226;'), 'Workout details must not expose escaped bullet entities as text');

@@ -2,11 +2,9 @@
 cloudflare_account_id = "00000000000000000000000000000000"
 zone_id               = "00000000000000000000000000000000"
 zone_name             = "example.com"
-owner_email           = "owner@example.com"
 access_org_domain     = "myteam.cloudflareaccess.com"
 workers_dev_subdomain = "myaccount.workers.dev"
 access_idp_id         = "00000000-0000-0000-0000-000000000000"
-trader_do_namespace_id = "00000000000000000000000000000000"
 
 kv_namespaces = {
   "GYM_STORAGE"  = "00000000000000000000000000000000"

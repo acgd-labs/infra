@@ -3,7 +3,7 @@ import { mkdirSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = process.cwd();
-const apps = ['finance', 'health', 'journal', 'landing'];
+const apps = ['finance', 'health', 'landing'];
 for (const app of apps) {
   const outdir = resolve(root, '.build', app);
   rmSync(outdir, { recursive: true, force: true });

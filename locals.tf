@@ -46,8 +46,6 @@ locals {
     }
   }
 
-  legacy_worker_scripts = {}
-
   new_worker_scripts = {
     "gencdogus-architecture" = {
       compatibility_date = "2026-11-13"
@@ -63,32 +61,6 @@ locals {
           run_worker_first   = false
         }
       }
-    }
-    "gencdogus-journal" = {
-      compatibility_date = "2026-11-10"
-      main_module        = "worker.js"
-      content_file       = "${path.module}/.build/journal/worker.js"
-      assets             = null
-      bindings = concat(
-        [
-          {
-            name         = "TRADER_DO"
-            type         = "durable_object_namespace"
-            class_name   = "TraderAccountDO"
-            namespace_id = var.trader_do_namespace_id
-          },
-          {
-            name = "ALLOWED_EMAIL"
-            type = "plain_text"
-            text = var.owner_email
-          }
-        ],
-        var.journal_ingest_secret == "" ? [] : [{
-          name = "INGEST_SECRET"
-          type = "secret_text"
-          text = var.journal_ingest_secret
-        }]
-      )
     }
   }
 
@@ -151,11 +123,6 @@ locals {
       decision = "allow"
       include  = [{ email_domain = { domain = var.zone_name } }]
     }
-    journal_owner = {
-      name     = "Allow Journal Owner"
-      decision = "allow"
-      include  = [{ email = { email = var.owner_email } }]
-    }
     authorized_preview = {
       name     = "Allow Authorized Users"
       decision = "allow"
@@ -173,16 +140,6 @@ locals {
       auto_redirect_to_identity = false
       app_launcher_visible      = true
       policy                    = "gencdogus_domain"
-    }
-    journal = {
-      name                      = "GD Labs Journal"
-      domain                    = "journal.${var.zone_name}"
-      type                      = "self_hosted"
-      self_hosted_domains       = ["journal.${var.zone_name}"]
-      allowed_idps              = [var.access_idp_id]
-      auto_redirect_to_identity = true
-      app_launcher_visible      = true
-      policy                    = "journal_owner"
     }
     app_launcher = {
       name                      = "App Launcher"
@@ -211,8 +168,6 @@ locals {
 
   worker_domains = {
     "${var.zone_name}"                = { worker = "gencdogus-landing" }
-    "journal.${var.zone_name}"        = { worker = "gencdogus-journal" }
-    "journal-ingest.${var.zone_name}" = { worker = "gencdogus-journal" }
     "health.${var.zone_name}"         = { worker = "gencdogus-health" }
     "health-ingest.${var.zone_name}"  = { worker = "gencdogus-health" }
     "architecture.${var.zone_name}"   = { worker = "gencdogus-architecture" }

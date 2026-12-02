@@ -1,5 +1,0 @@
-﻿{
-  "IngestUrl": "https://journal-ingest.gencdogus.net/api/ingest",
-  "HeartbeatIntervalSeconds": 5,
-  "Enabled": false
-}
