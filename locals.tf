@@ -194,16 +194,6 @@ locals {
       app_launcher_visible      = null
       policy                    = "gencdogus_domain"
     }
-    gym = {
-      name                      = "GD Labs Gym"
-      domain                    = "gym.${var.zone_name}"
-      type                      = "self_hosted"
-      self_hosted_domains       = ["gym.${var.zone_name}"]
-      allowed_idps              = []
-      auto_redirect_to_identity = false
-      app_launcher_visible      = true
-      policy                    = "gencdogus_domain"
-    }
     preview_urls = {
       name                      = "All preview URLs"
       domain                    = null

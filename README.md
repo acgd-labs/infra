@@ -67,7 +67,7 @@ Terraform manages:
 - Five Worker scripts, versions/deployments, and eight Worker custom domains (including Journal, Finance, and Health ingestion hostnames).
 - Both KV namespaces (`GYM_STORAGE`, `FINANCE_DATA`), the `gencdogus-health-nutrition` D1 database (`NUTRITION_DB`), and their Worker bindings.
 - Seven independent DNS records: `www`, Domain Connect, three mail exchangers, DKIM, and SPF. The Worker-created AAAA records are owned by the matching Worker custom-domain resources and are not duplicated as DNS resources.
-- Five Cloudflare Access applications and the three reusable Access policies they reference.
+- Four Cloudflare Access applications (`finance`, `journal`, `app_launcher`, `preview_urls`) and the three reusable Access policies they reference.
 - The Journal Durable Object namespace binding (`TRADER_DO`).
 
 Cloudflare currently has no Queues, Pages projects, or R2 buckets enabled for this account. The HCP Terraform workspace `dg_labs/infra-cloudflare` stores state only (local execution mode); GitHub Actions runs Terraform locally and holds the workspace lock.

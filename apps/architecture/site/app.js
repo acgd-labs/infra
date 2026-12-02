@@ -14,9 +14,9 @@ const flowContent = {
         copy: "Serves the versioned HTML, CSS, and JS directly with no database lookup."
       }
     ],
-    host: "gencdogus.net, architecture.gencdogus.net",
-    auth: "Public read-only, cacheable at the edge.",
-    why: "Static content needs no origin server or runtime state; latency stays flat globally."
+    host: "gencdogus.net, architecture.gencdogus.net, health.gencdogus.net",
+    auth: "Public read/UI routes (Health uses Bearer-token auth on its separate ingest host).",
+    why: "Public sites stay fast without an edge login wall; Health keeps write ingestion isolated on health-ingest."
   },
   private: {
     steps: [
@@ -30,10 +30,10 @@ const flowContent = {
       },
       {
         title: "App Worker + binding",
-        copy: "Renders the UI and reads only its bound store (KV, D1, or Durable Object)."
+        copy: "Renders the UI and reads only its bound store (KV or Durable Object)."
       }
     ],
-    host: "journal.gencdogus.net, health.gencdogus.net, finance.gencdogus.net",
+    host: "journal.gencdogus.net, finance.gencdogus.net",
     auth: "Cloudflare Zero Trust identity required on every request; no-store cache headers.",
     why: "Edge authentication keeps auth boilerplate out of app Workers and blocks unauthorized probes early."
   },

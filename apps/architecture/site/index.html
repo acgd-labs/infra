@@ -123,7 +123,7 @@
                 </td>
                 <td>SQLite Durable Object (<code>TRADER_DO</code>)</td>
               </tr>
-              <tr data-tags="all private stateful">
+              <tr data-tags="all public stateful">
                 <th scope="row">
                   <a href="https://health.gencdogus.net/">Health</a>
                   <span class="sub-code">gencdogus-health</span>
@@ -133,8 +133,8 @@
                   <span class="sub-code">health-ingest.gencdogus.net</span>
                 </td>
                 <td>
-                  <span class="tag tag-private">Zero Trust</span>
-                  <span class="sub-code">+ Bearer token</span>
+                  <span class="tag tag-public">Public</span>
+                  <span class="sub-code">+ Bearer token ingest</span>
                 </td>
                 <td><code>GYM_STORAGE</code> (KV) · <code>NUTRITION_DB</code> (D1)</td>
               </tr>
@@ -198,15 +198,15 @@
           <div class="flow-note">
             <div class="flow-note-row">
               <span class="flow-note-label">Hostnames</span>
-              <code id="flow-host">gencdogus.net, architecture.gencdogus.net</code>
+              <code id="flow-host">gencdogus.net, architecture.gencdogus.net, health.gencdogus.net</code>
             </div>
             <div class="flow-note-row">
               <span class="flow-note-label">Auth</span>
-              <span id="flow-auth">Public read-only, cacheable at the edge.</span>
+              <span id="flow-auth">Public read/UI routes (Health uses Bearer-token auth on its separate ingest host).</span>
             </div>
             <div class="flow-note-row">
               <span class="flow-note-label">Why this shape</span>
-              <span id="flow-why">Static content needs no origin server or runtime state; latency stays flat globally.</span>
+              <span id="flow-why">Public sites stay fast without an edge login wall; Health keeps write ingestion isolated on health-ingest.</span>
             </div>
           </div>
         </div>
