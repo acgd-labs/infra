@@ -37,5 +37,32 @@ document.querySelectorAll(".flow-tab").forEach((button) => {
     document.getElementById("runtime-tag").textContent = content.nodeTag;
     document.querySelector(".connector-label").textContent = content.connector;
     document.querySelector(".node-runtime").setAttribute("aria-label", `${content.nodeTitle}: ${content.nodeCopy}`);
+
+    const explainer = document.querySelector(".flow-explainer");
+    if (explainer) {
+      explainer.classList.remove("is-updating");
+      void explainer.offsetWidth;
+      explainer.classList.add("is-updating");
+    }
   });
 });
+
+// Masked scroll edges for wide architecture vector canvas (ADR-004)
+const mapFrame = document.querySelector(".map-frame");
+if (mapFrame) {
+  const syncMapFade = () => {
+    const max = mapFrame.scrollWidth - mapFrame.clientWidth;
+    if (max <= 4) {
+      mapFrame.removeAttribute("data-fade");
+      return;
+    }
+    const left = mapFrame.scrollLeft > 4;
+    const right = mapFrame.scrollLeft < max - 4;
+    const mode = left && right ? "both" : right ? "right" : left ? "left" : "";
+    if (mode) mapFrame.setAttribute("data-fade", mode);
+    else mapFrame.removeAttribute("data-fade");
+  };
+  mapFrame.addEventListener("scroll", syncMapFade, { passive: true });
+  window.addEventListener("resize", syncMapFade, { passive: true });
+  syncMapFade();
+}

@@ -1,5 +1,6 @@
 import { renderNewsletter } from "./newsletter.js";
 import { FINANCE_CLIENT_JS } from "./client.js";
+import { GD_UI_CSS } from "../../shared/ui.js";
 
 const FINANCE_HOST = "finance.gencdogus.net";
 const INGEST_HOST = "finance-ingest.gencdogus.net";
@@ -157,12 +158,13 @@ async function publish(request, env) {
 }
 
 function emptyReport() {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GD Labs Finance</title><style>body{margin:0;background:#000000;color:#f5f5f7;font:16px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;display:grid;min-height:100vh;place-items:center}.card{max-width:520px;margin:24px;padding:30px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);border-radius:20px}p{color:#86868b;line-height:1.6}
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GD Labs Finance</title><style>body{margin:0;background:#000000;color:#f5f5f7;font:16px -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;display:grid;min-height:100vh;place-items:center}.card{max-width:560px;margin:24px;padding:30px;border:1px solid rgb(255 255 255 / 0.10);background:rgba(255,255,255,.035);border-radius:20px;box-shadow:var(--gd-shadow-md)}p{color:#86868b;line-height:1.6;max-width:65ch}code{font-size:.88em;color:#34c759;background:rgb(52 199 89 / 0.10);padding:2px 6px;border-radius:6px}
 .gd-app-nav{display:flex;align-items:center;gap:3px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:4px;border:1px solid rgba(255,255,255,.08);border-radius:999px;background:rgba(255,255,255,.035)}
 .gd-app-nav::-webkit-scrollbar{display:none}.gd-app-nav a{flex:0 0 auto;padding:7px 13px;border-radius:999px;color:#86868b;text-decoration:none;font-size:13px;white-space:nowrap;transition:background .18s,color .18s}
 .gd-app-nav a:hover{color:#f5f5f7;background:rgba(255,255,255,.065)}.gd-app-nav a[aria-current="page"]{color:#111;background:#f5f5f7;font-weight:650}
 @media(max-width:600px){.gd-app-nav{width:100%;justify-content:flex-start;border-radius:18px}.gd-app-nav a{padding:8px 11px;font-size:12px}}
-</style></head><body><main class="card"><nav class="gd-app-nav" aria-label="GD Labs apps"><a href="https://gencdogus.net/">Home</a><a href="https://journal.gencdogus.net">Journal</a><a href="https://health.gencdogus.net">Health</a><a href="https://finance.gencdogus.net" aria-current="page">Finance</a><a href="https://architecture.gencdogus.net">Architecture</a></nav><h1>GD Labs Finance</h1><p>No report has been published yet. This private dashboard displays prepared monthly summaries and does not connect to financial accounts.</p></main></body></html>`;
+${GD_UI_CSS}
+</style></head><body><main class="card"><nav class="gd-app-nav" aria-label="GD Labs apps"><a href="https://gencdogus.net/">Home</a><a href="https://journal.gencdogus.net">Journal</a><a href="https://health.gencdogus.net">Health</a><a href="https://finance.gencdogus.net" aria-current="page">Finance</a><a href="https://architecture.gencdogus.net">Architecture</a></nav><div class="gd-empty-guide" style="margin-top:20px"><h1 style="margin:0;font-size:1.35rem">No monthly report published yet</h1><p style="margin:0">Monthly summaries appear here after a JSON newsletter is posted to <code>POST /api/publish</code> on the finance-ingest endpoint. This private dashboard never connects directly to bank accounts.</p></div></main></body></html>`;
 }
 
 export default {

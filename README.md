@@ -12,7 +12,7 @@ This repository is the source of truth for the GD Labs Cloudflare application co
 | Health | `apps/health/` | `gencdogus-health` · `health.gencdogus.net`, `health-ingest.gencdogus.net` | `GYM_STORAGE` KV (workouts), `NUTRITION_DB` D1 (Muse-ingested nutrition) |
 | Finance | `apps/finance/` | `gencdogus-finance` · `finance.gencdogus.net`, `finance-ingest.gencdogus.net` | `FINANCE_DATA` KV |
 
-`apps/shared/logo.js` is the single shared logo source used by Journal and Finance. Architecture files are authored in `apps/architecture/site` and served directly as static assets. AI integration (`gencdogus-ai` and Health Workers AI) and the Admin console (`gencdogus-admin`) have been retired; Muse sends finished nutrition macros over HTTPS directly to `health-ingest.gencdogus.net`.
+`apps/shared/logo.js` is the single shared logo source used by Landing, Journal, and Finance, and `apps/shared/ui.js` provides the shared 30-rule UX/UI foundation documented in [ADR-004](apps/architecture/site/docs/decisions/0004-ui-ux-standards.md). Architecture files are authored in `apps/architecture/site` and served directly as static assets. AI integration (`gencdogus-ai` and Health Workers AI) and the Admin console (`gencdogus-admin`) have been retired; Muse sends finished nutrition macros over HTTPS directly to `health-ingest.gencdogus.net`.
 
 ```mermaid
 flowchart LR

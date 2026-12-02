@@ -6,6 +6,7 @@
  */
 
 import { LOGO_BASE64 } from "../../shared/logo.js";
+import { GD_UI_CSS, GD_UI_SCRIPT } from "../../shared/ui.js";
 
 export function renderDashboardHtml() {
   const logoDataUri = "data:image/jpeg;base64," + LOGO_BASE64;
@@ -36,7 +37,7 @@ export function renderDashboardHtml() {
       --text-dim: #6e6e73;
       --system-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-      --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
 
       --green: #34c759;
       --green-bg: rgba(52, 199, 89, 0.12);
@@ -1162,6 +1163,12 @@ export function renderDashboardHtml() {
 .gd-app-nav::-webkit-scrollbar{display:none}.gd-app-nav a{flex:0 0 auto;padding:7px 13px;border-radius:999px;color:#86868b;text-decoration:none;font-size:13px;white-space:nowrap;transition:background .18s,color .18s}
 .gd-app-nav a:hover{color:#f5f5f7;background:rgba(255,255,255,.065)}.gd-app-nav a[aria-current="page"]{color:#111;background:#f5f5f7;font-weight:650}
 @media(max-width:600px){.gd-app-nav{width:100%;justify-content:flex-start;border-radius:18px}.gd-app-nav a{padding:8px 11px;font-size:12px}}
+${GD_UI_CSS}
+.card, .content-card { border-color: var(--gd-border-alpha); box-shadow: var(--gd-shadow-md); }
+.perf-box, .chart-container, .flat-state-banner { border-radius: 14px; border-color: var(--gd-border-alpha); }
+.cal-day-cell, .cal-day-num, .chip-val, .card-subtext strong, .journal-table td { font-variant-numeric: tabular-nums; }
+.tab-pane.active { animation: gd-mask-reveal 240ms var(--gd-ease-out) both; }
+.modal-card { transform-origin: center center; animation: gd-pop-in 180ms var(--gd-ease-out) both; box-shadow: var(--gd-shadow-lg); }
 </style>
 </head>
 <body>
@@ -1635,6 +1642,7 @@ export function renderDashboardHtml() {
         btn.addEventListener('click', function () {
           var targetTab = btn.getAttribute('data-tab');
           if (targetTab === activeTab) return;
+          if (window.gdUI) window.gdUI.saveScroll('tab:' + activeTab);
           activeTab = targetTab;
 
           tabBtns.forEach(function (b) {
@@ -1649,12 +1657,17 @@ export function renderDashboardHtml() {
           });
           var targetPane = document.getElementById('pane-' + targetTab);
           if (targetPane) targetPane.classList.add('active');
+          if (window.gdUI) {
+            window.gdUI.bindScrollFades(document);
+            window.gdUI.restoreScroll('tab:' + targetTab);
+          }
         });
       });
 
       // PRIVACY MODE TOGGLE
       privacyBtn.addEventListener('click', function () {
         privacyEnabled = !privacyEnabled;
+        if (window.gdUI) window.gdUI.animateIconSwap(privacyBtn.querySelector('svg'));
         if (privacyEnabled) {
           document.body.classList.add('privacy-active');
           privacyBtn.classList.add('active');
@@ -2437,6 +2450,11 @@ export function renderDashboardHtml() {
                   statusText.textContent = 'Updated just now';
                   warningBanner.style.display = 'none';
                   errorBanner.style.display = 'none';
+                  if (window.gdUI) {
+                    window.gdUI.pulseSuccess(refreshBtn);
+                    window.gdUI.pulseSuccess(statusPill);
+                    window.gdUI.bindScrollFades(document);
+                  }
                   return;
                 }
                 if (statusChecks >= 5) {
@@ -2492,6 +2510,9 @@ export function renderDashboardHtml() {
 
       init();
     })();
+  </script>
+  <script>
+    ${GD_UI_SCRIPT}
   </script>
 </body>
 </html>`;

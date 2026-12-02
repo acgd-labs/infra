@@ -123,48 +123,6 @@ removed {
   }
 }
 
-# Retire gencdogus-admin cleanly: move and forget script/version/deployment
-# snapshots so Terraform does not issue duplicate DELETEs alongside
-# cloudflare_worker.apps["gencdogus-admin"].
-moved {
-  from = cloudflare_workers_script.existing_apps["gencdogus-admin"]
-  to   = cloudflare_workers_script.retired_admin
-}
-
-removed {
-  from = cloudflare_workers_script.retired_admin
-
-  lifecycle {
-    destroy = false
-  }
-}
-
-moved {
-  from = cloudflare_worker_version.apps["gencdogus-admin"]
-  to   = cloudflare_worker_version.retired_admin
-}
-
-removed {
-  from = cloudflare_worker_version.retired_admin
-
-  lifecycle {
-    destroy = false
-  }
-}
-
-moved {
-  from = cloudflare_workers_deployment.apps["gencdogus-admin"]
-  to   = cloudflare_workers_deployment.retired_admin
-}
-
-removed {
-  from = cloudflare_workers_deployment.retired_admin
-
-  lifecycle {
-    destroy = false
-  }
-}
-
 # Import scripts under superseded names only while they remain in the legacy
 # map. Removing a name retires that old script through Terraform.
 resource "cloudflare_workers_script" "legacy_apps" {

@@ -4,6 +4,7 @@
  */
 
 import { LOGO_BASE64 } from "../../shared/logo.js";
+import { GD_UI_CSS } from "../../shared/ui.js";
 
 export function renderHomeHtml({ colo = "IAD" } = {}) {
   const logoDataUri = "data:image/jpeg;base64," + LOGO_BASE64;
@@ -30,7 +31,7 @@ export function renderHomeHtml({ colo = "IAD" } = {}) {
       --text-secondary: #86868b;
       --text-tertiary: #515154;
       --system-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-      --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -356,6 +357,9 @@ export function renderHomeHtml({ colo = "IAD" } = {}) {
         align-items: flex-start;
       }
     }
+    ${GD_UI_CSS}
+    .card { border-color: var(--gd-border-alpha); box-shadow: var(--gd-shadow-md); }
+    .hero-lead, .card-desc { max-width: 65ch; }
   </style>
 </head>
 <body>

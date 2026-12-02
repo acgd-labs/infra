@@ -34,5 +34,9 @@ test("portfolio output omits the obsolete watchlist explanation", () => {
   assert.doesNotMatch(report, /watchlist is down|market move on a tracked plan|tracked from Oct 12/i);
   assert.match(report, /Plan watchlist/);
   assert.match(report, /\.gd-app-nav\{display:flex/);
+  assert.match(report, /--gd-ease-out: cubic-bezier\(0\.22, 1, 0\.36, 1\)/);
+  assert.match(report, /text-wrap: balance/);
+  assert.match(report, /font-variant-numeric: tabular-nums/);
+  assert.match(report, /\.gd-pulse-success/);
   assert.doesNotMatch(report, /plan itself is down 4\.7%/i);
 });

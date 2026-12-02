@@ -1,6 +1,16 @@
-export const FINANCE_CLIENT_JS = `(() => {
+import { GD_UI_SCRIPT } from "../../shared/ui.js";
+
+export const FINANCE_CLIENT_JS = `${GD_UI_SCRIPT}
+(() => {
   const tabs = Array.from(document.querySelectorAll('[role="tab"][data-tab]'));
+  let activeTabId = tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.dataset.tab || 'overview';
+
   const activate = (tab, moveFocus = false) => {
+    const nextId = tab.dataset.tab || 'overview';
+    if (window.gdUI && activeTabId !== nextId) {
+      window.gdUI.saveScroll('tab:' + activeTabId);
+    }
+    activeTabId = nextId;
     tabs.forEach((item) => {
       const selected = item === tab;
       item.setAttribute('aria-selected', String(selected));
@@ -9,7 +19,12 @@ export const FINANCE_CLIENT_JS = `(() => {
       if (panel) panel.hidden = !selected;
     });
     if (moveFocus) tab.focus();
+    if (window.gdUI) {
+      window.gdUI.bindScrollFades(document);
+      window.gdUI.restoreScroll('tab:' + nextId);
+    }
   };
+
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => activate(tab));
     tab.addEventListener('keydown', (event) => {
@@ -22,6 +37,12 @@ export const FINANCE_CLIENT_JS = `(() => {
         event.preventDefault();
         activate(tabs[next], true);
       }
+    });
+  });
+
+  document.querySelectorAll('details.disclosure').forEach((details) => {
+    details.addEventListener('toggle', () => {
+      if (details.open && window.gdUI) window.gdUI.bindScrollFades(details);
     });
   });
 })();`;
