@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="An illustrated reference architecture for a Cloudflare-hosted GDLabs project.">
+  <title>GDLabs — Cloudflare Architecture</title>
+  <link rel="icon" href="assets/logo.jpg" type="image/jpeg">
+  <link rel="apple-touch-icon" href="assets/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="https://gencdogus.net/" aria-label="GD Labs home">
+        <img class="brand-logo" src="assets/logo.jpg" alt="">
+        <span>GD<span class="brand-light">LABS</span><small class="brand-caption">ARCHITECTURE</small></span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#architecture">Architecture</a>
+        <a href="#request-flow">Request flow</a>
+        <a href="#decisions">Decisions</a>
+      </nav>
+      <a class="top-tag" href="#architecture"><span class="pulse-dot"></span> SYSTEM BLUEPRINT <span class="tag-arrow">↓</span></a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-grid"></div>
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> PLATFORM ARCHITECTURE <span class="eyebrow-divider">/</span> 01.0</p>
+          <h1>Closer to the<br><em>edge.</em> Clear by design.</h1>
+          <p class="hero-lede">A visual blueprint for a lean, secure web foundation on Cloudflare. Static delivery first. Compute only where the product needs it.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#architecture">Explore the system <span>↓</span></a>
+            <a class="button button-quiet" href="#decisions">Read the decisions <span>↓</span></a>
+          </div>
+          <div class="hero-meta"><span>REFERENCE BLUEPRINT</span><span class="meta-sep"></span><span>STATUS: PROPOSED BASELINE</span></div>
+        </div>
+        <div class="hero-art" aria-label="Abstract network of connected Cloudflare edge locations">
+          <div class="orb orb-one"></div><div class="orb orb-two"></div>
+          <svg class="hero-network" viewBox="0 0 580 490" role="img" aria-labelledby="network-title">
+            <title id="network-title">A request moves from a user's browser through Cloudflare's global edge</title>
+            <defs>
+              <linearGradient id="edgeLine" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f8fafc" stop-opacity=".05"/><stop offset=".5" stop-color="#22c55e" stop-opacity=".9"/><stop offset="1" stop-color="#f8fafc" stop-opacity=".12"/></linearGradient>
+              <radialGradient id="edgeGlow"><stop stop-color="#22c55e" stop-opacity=".45"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></radialGradient>
+            </defs>
+            <circle cx="337" cy="244" r="210" fill="url(#edgeGlow)"/>
+            <g class="network-lines" fill="none" stroke="url(#edgeLine)" stroke-width="1.2">
+              <path d="M66 250 163 117 269 74 397 121 510 89"/><path d="m66 250 97 133 106 43 128-50 113 52"/>
+              <path d="m163 117 25 132-25 134M269 74l-81 175 81 175M397 121l-209 128 209 121M510 89 397 121l-9 249 122 52"/>
+              <path d="M66 250h444M163 117l225 253M163 383l234-262M269 74l119 296M269 424l128-303"/>
+              <path d="m66 250 203-176 128 47 113-32M66 250l203 174 128-54 113 52" stroke-dasharray="4 8"/>
+            </g>
+            <g class="network-nodes">
+              <circle cx="66" cy="250" r="7" class="node node-white"/><circle cx="163" cy="117" r="5"/><circle cx="163" cy="383" r="5"/>
+              <circle cx="269" cy="74" r="6"/><circle cx="269" cy="424" r="6"/><circle cx="397" cy="121" r="5"/><circle cx="388" cy="370" r="5"/>
+              <circle cx="510" cy="89" r="5"/><circle cx="510" cy="422" r="5"/><circle cx="188" cy="249" r="4"/><circle cx="397" cy="249" r="4"/>
+              <circle cx="337" cy="244" r="70" class="core-halo"/><circle cx="337" cy="244" r="47" class="core-ring"/><circle cx="337" cy="244" r="30" class="core-fill"/>
+            </g>
+            <g class="core-symbol" transform="translate(321 228)" fill="none" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round">
+              <path d="M7 25h17.5a6.5 6.5 0 0 0 .7-13A10 10 0 0 0 6 15a5 5 0 0 0 1 10Z"/>
+              <path d="M9 31h20M13 36h12"/>
+            </g>
+            <g class="art-label"><rect x="35" y="208" width="92" height="28" rx="3"/><text x="48" y="226">VISITOR</text></g>
+            <g class="art-label art-label-edge"><rect x="294" y="305" width="91" height="27" rx="3"/><text x="308" y="323">EDGE POP</text></g>
+            <g class="art-label art-label-small"><rect x="411" y="135" width="91" height="27" rx="3"/><text x="425" y="153">ANYCAST</text></g>
+          </svg>
+          <div class="art-caption"><span>FIG 01</span> GLOBAL EDGE NETWORK <span class="caption-dot"></span> REQUEST ROUTING</div>
+        </div>
+        <div class="hero-bottomline"><span>01 — THE BIG PICTURE</span><span>SCROLL TO TRACE A REQUEST <b>↓</b></span></div>
+      </section>
+
+      <section class="section intro-section" id="architecture">
+        <div class="section-heading">
+          <div><p class="eyebrow light-eyebrow">SYSTEM MAP <span class="eyebrow-divider">/</span> 01</p><h2>Three planes.<br><span>One clear path.</span></h2></div>
+          <p class="section-intro">The domain, the visitor request, and the release process solve different problems. Keeping those boundaries visible makes the system easier to reason about and safer to change.</p>
+        </div>
+        <div class="plane-cards">
+          <article class="plane-card plane-domain">
+            <div class="plane-top"><span class="plane-index">A</span><span class="plane-type">CONTROL PLANE</span><span class="plane-icon">⌁</span></div>
+            <h3>Domain &amp; DNS</h3><p>Own the name. Publish authoritative answers. Sign DNS responses when DNSSEC is configured.</p>
+            <div class="mini-flow"><span>Registrar</span><b>→</b><span>DNS zone</span><b>→</b><span>Resolver</span></div>
+            <div class="plane-note"><i class="note-mark"></i> Configuration path — not a request hop</div>
+          </article>
+          <article class="plane-card plane-traffic">
+            <div class="plane-top"><span class="plane-index">B</span><span class="plane-type">REQUEST PLANE</span><span class="plane-icon">↗</span></div>
+            <h3>Edge &amp; runtime</h3><p>Route web traffic through Cloudflare. Deliver static assets close to visitors; invoke code for dynamic routes.</p>
+            <div class="mini-flow"><span>Browser</span><b>→</b><span>Edge</span><b>→</b><span>App</span></div>
+            <div class="plane-note"><i class="note-mark note-orange"></i> Proxy status determines whether traffic passes through Cloudflare</div>
+          </article>
+          <article class="plane-card plane-delivery">
+            <div class="plane-top"><span class="plane-index">C</span><span class="plane-type">DELIVERY PLANE</span><span class="plane-icon">⤴</span></div>
+            <h3>Build &amp; release</h3><p>Turn reviewed source into a versioned deployment with a traceable path from change to production.</p>
+            <div class="mini-flow"><span>Git</span><b>→</b><span>Build</span><b>→</b><span>Release</span></div>
+            <div class="plane-note"><i class="note-mark note-mint"></i> Preview before production; keep rollback deliberate</div>
+          </article>
+        </div>
+        <div class="control-separation"><div class="separation-icon">↗</div><p><strong>Registrar is not in the request path.</strong> It manages domain registration. DNS answers help the browser find Cloudflare; then the browser connects to the edge.</p><span>BOUNDARY NOTE / 01.1</span></div>
+      </section>
+
+      <section class="system-map-section" aria-labelledby="map-title">
+        <div class="map-heading"><div><p class="eyebrow light-eyebrow">END-TO-END VIEW <span class="eyebrow-divider">/</span> 01.2</p><h2 id="map-title">The whole system,<br><span>on one canvas.</span></h2></div><a href="docs/architecture.svg" target="_blank" rel="noreferrer">Open vector diagram <b>↗</b></a></div>
+        <div class="map-frame"><img src="docs/architecture.svg" alt="Architecture diagram showing the domain control plane, browser request path through Cloudflare, optional Worker data bindings, and GitHub deployment flow" loading="lazy"></div>
+        <div class="map-legend"><span><i class="legend-core"></i> PROPOSED CORE</span><span><i class="legend-optional"></i> OPTIONAL SERVICE</span><span><i class="legend-edge"></i> CLOUDFLARE EDGE</span><span class="map-note">* Verify DNSSEC and account settings before launch.</span></div>
+      </section>
+
+      <section class="section request-section" id="request-flow">
+        <div class="section-heading request-heading">
+          <div><p class="eyebrow light-eyebrow">RUNTIME JOURNEY <span class="eyebrow-divider">/</span> 02</p><h2>One request,<br><span>step by step.</span></h2></div>
+          <div class="flow-toggle" role="group" aria-label="Choose request path">
+            <button class="flow-tab is-active" type="button" data-flow="static" aria-pressed="true">Static page</button>
+            <button class="flow-tab" type="button" data-flow="dynamic" aria-pressed="false">Dynamic route</button>
+          </div>
+        </div>
+        <div class="flow-layout">
+          <div class="flow-stage">
+            <div class="flow-track" aria-label="Request flow diagram">
+              <div class="flow-node node-browser" data-step="1"><span class="flow-number">01</span><div class="flow-glyph glyph-browser"><i></i><i></i><i></i><b></b></div><h3>Browser</h3><p>Uses DNS answer, then connects over HTTPS</p><span class="step-tag">CLIENT</span></div>
+              <div class="flow-connector"><span class="connector-line"></span><span class="connector-arrow">›</span><small>HTTPS request</small></div>
+              <div class="flow-node node-edge" data-step="2"><span class="flow-number">02</span><div class="flow-glyph glyph-edge"><i></i><i></i><i></i><i></i><b>✳</b></div><h3>Cloudflare edge</h3><p>Terminates TLS and applies configured edge controls</p><span class="step-tag">NETWORK</span></div>
+              <div class="flow-connector active-connector"><span class="connector-line"></span><span class="connector-arrow">›</span><small class="connector-label">asset path</small></div>
+              <div class="flow-node node-runtime" data-step="3"><span class="flow-number">03</span><div class="flow-glyph glyph-asset"><i></i><i></i><i></i></div><h3 id="runtime-title">Static assets</h3><p id="runtime-copy">HTML, styles, scripts, and imagery served from the deployed asset version</p><span class="step-tag" id="runtime-tag">NO SERVER LOGIC</span></div>
+            </div>
+            <div class="flow-dns-note"><b>DNS FIRST</b><span>The resolver returns Cloudflare's address for a proxied hostname; this diagram starts at the browser's HTTPS connection.</span></div>
+            <div class="flow-baseline"><span>REQUEST FLOW</span><span class="baseline-rule"></span><span>USER → EDGE → RESPONSE</span></div>
+          </div>
+          <aside class="flow-explainer">
+            <div class="flow-explainer-top"><span class="explain-marker">LIVE PATH</span><span class="explain-serial">02 — 04</span></div>
+            <h3 id="flow-title">Static by default.</h3>
+            <p id="flow-copy">A matching file can be served by Workers Static Assets without running Worker code. That means a content page needs no app server or database.</p>
+            <div class="flow-divider"></div>
+            <div class="flow-detail"><span class="detail-icon">↳</span><p id="flow-detail">Add dynamic compute only when a route needs it, such as an API or request-specific response.</p></div>
+            <a href="#request-flow" class="text-link">Explore request flow <span>↓</span></a>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section architecture-section">
+        <div class="section-heading compact-heading">
+          <div><p class="eyebrow light-eyebrow">SERVICE BOUNDARIES <span class="eyebrow-divider">/</span> 03</p><h2>Small core.<br><span>Room to grow.</span></h2></div>
+          <p class="section-intro">The initial app has no confirmed data requirements. Storage appears here as an extension point, never as an invisible dependency.</p>
+        </div>
+        <div class="stack-diagram">
+          <div class="stack-left">
+            <div class="stack-box stack-client"><div class="stack-box-icon">⌘</div><div><span class="stack-kicker">PRESENTATION</span><h3>Web experience</h3><p>HTML · CSS · JavaScript · SVG</p></div><span class="stack-pill pill-core">CORE</span></div>
+            <div class="stack-link"><span></span><b>HTTPS</b><span></span></div>
+            <div class="stack-box stack-workers"><div class="stack-box-icon">✳</div><div><span class="stack-kicker">COMPUTE &amp; DELIVERY</span><h3>Workers + Static Assets</h3><p>Edge delivery · route handlers · versioned assets</p></div><span class="stack-pill pill-core">CORE</span></div>
+            <div class="stack-link"><span></span><b>OPTIONAL BINDINGS</b><span></span></div>
+            <div class="optional-row">
+              <div class="optional-box"><span class="optional-icon">▦</span><b>D1</b><small>Relational records</small></div>
+              <div class="optional-box"><span class="optional-icon">▧</span><b>R2</b><small>Object files</small></div>
+              <div class="optional-box"><span class="optional-icon">⌕</span><b>KV</b><small>Read-heavy values</small></div>
+              <div class="optional-box"><span class="optional-icon">⇢</span><b>Queues</b><small>Background jobs</small></div>
+            </div>
+            <div class="optional-caption"><span></span> BIND ONLY WHEN A FEATURE REQUIRES IT <span></span></div>
+          </div>
+          <div class="stack-side">
+            <div class="side-label">CROSS-CUTTING CONTROLS</div>
+            <div class="side-card"><div class="side-card-icon side-security">◈</div><div><h4>Security</h4><p>TLS · DDoS · WAF rules · rate limits</p></div><span class="side-status status-check">VERIFY</span></div>
+            <div class="side-card"><div class="side-card-icon side-observe">◉</div><div><h4>Observability</h4><p>Logs · traces · analytics</p></div><span class="side-status status-config">CONFIGURE</span></div>
+            <div class="side-card"><div class="side-card-icon side-deliver">⇧</div><div><h4>Delivery</h4><p>Previews · rollout · rollback</p></div><span class="side-status status-design">DESIGN</span></div>
+            <div class="side-footnote">Controls span the runtime; they do not replace application-level authorization.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section decisions-section" id="decisions">
+        <div class="decision-header"><div><p class="eyebrow">ARCHITECTURE DECISIONS <span class="eyebrow-divider">/</span> 04</p><h2>Make the first<br><em>release boring.</em></h2></div><p>Start with the fewest moving parts that meet the product need. Add a system only when it has a clear job.</p></div>
+        <div class="decision-grid">
+          <article class="decision-card"><div class="decision-count">01 <span>HOSTING</span></div><h3>Workers + assets</h3><p>Use one deployment unit for the site bundle and any required route logic.</p><span class="decision-status">RECOMMENDED BASELINE</span></article>
+          <article class="decision-card"><div class="decision-count">02 <span>BACKEND</span></div><h3>None until needed</h3><p>No product behavior or data model exists in this repository yet. Keep the first release static.</p><span class="decision-status status-neutral">REQUIREMENT-LED</span></article>
+          <article class="decision-card"><div class="decision-count">03 <span>DOMAIN</span></div><h3>Verify before launch</h3><p>Confirm DNS targets, proxy status, TLS behavior, and DNSSEC state in the account.</p><span class="decision-status status-verify">ACCOUNT CHECK REQUIRED</span></article>
+        </div>
+        <div class="source-strip"><span class="source-kicker">GROUNDED IN CURRENT PLATFORM DOCS</span><a href="https://developers.cloudflare.com/workers/static-assets/">Workers Static Assets <b>↗</b></a><a href="https://developers.cloudflare.com/dns/proxy-status/">DNS proxy behavior <b>↗</b></a><a href="https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/">How Cloudflare works <b>↗</b></a><a href="docs/glossary.md">Plain-language glossary <b>↗</b></a><a href="docs/operations.md">Operations &amp; recovery guide <b>↗</b></a><a href="docs/decisions/README.md">Decision records <b>↗</b></a></div>
+      </section>
+
+      <section class="closing-band"><div class="closing-symbol">✳</div><div><p class="eyebrow">NEXT STEP <span class="eyebrow-divider">/</span> DEFINE THE APP</p><h2>Now give the architecture<br>a product to serve.</h2></div><a href="#architecture" class="button button-dark">Review blueprint <span>↓</span></a><span class="closing-index">GDLABS / ARCH / 001</span></section>
+    </main>
+
+    <footer class="footer"><a class="brand footer-brand" href="https://gencdogus.net/" aria-label="GD Labs home"><img class="brand-logo" src="assets/logo.jpg" alt=""><span>GD<span class="brand-light">LABS</span><small class="brand-caption">ARCHITECTURE</small></span></a><span>CLOUDFLARE ARCHITECTURE FIELD GUIDE</span><span>PROPOSED FOUNDATION <b>·</b> V1.0</span></footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

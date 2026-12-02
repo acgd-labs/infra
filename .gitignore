@@ -1,0 +1,13 @@
+﻿.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+*.tfplan
+*.tfplan.json
+*.secret
+node_modules/
+.build/
+**/dist/

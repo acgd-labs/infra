@@ -1,0 +1,133 @@
+name: Terraform plan & apply (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the exact plan created in this run
+        required: true
+        default: false
+        type: boolean
+      health_only:
+        description: Limit this run to the Health Worker script and its dependencies
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-infra-cloudflare
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan & optional apply
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
+      TF_VAR_journal_ingest_secret: ${{ secrets.JOURNAL_INGEST_SECRET }}
+      TF_VAR_health_ingest_token: ${{ secrets.HEALTH_INGEST_TOKEN }}
+      TF_IN_AUTOMATION: "true"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install pinned build tooling
+        run: npm ci
+
+      - name: Run app tests
+        run: npm test
+
+      - name: Build Worker bundles without deploying
+        run: npm run build:workers
+
+      - name: Load Terraform variables from GitHub Secret
+        env:
+          TERRAFORM_TFVARS: ${{ secrets.TERRAFORM_TFVARS }}
+        run: |
+          if [ -z "$TERRAFORM_TFVARS" ]; then
+            echo "::error::Missing TERRAFORM_TFVARS repository secret."
+            exit 1
+          fi
+          printf '%s\n' "$TERRAFORM_TFVARS" > terraform.auto.tfvars
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.11.4
+          terraform_wrapper: false
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+      - name: Initialize
+        run: terraform init -input=false
+
+      - name: Validate configuration
+        run: terraform validate -no-color
+
+      - name: Create plan
+        if: inputs.health_only
+        shell: bash
+        run: |
+          if terraform plan -input=false -no-color -out=tfplan -target=cloudflare_workers_script.existing_apps -target=cloudflare_d1_database.health_nutrition -target=cloudflare_workers_script.health_app 2>plan-error.log; then
+            exit 0
+          fi
+          error_summary=$(grep -A 10 -m 1 -E '(^Error:|^│ Error:)' plan-error.log | sed -E 's/([Tt]oken|[Ss]ecret|[Pp]assword|[Aa]uthorization)([=: ]+)[^ ,"]+/\1\2[REDACTED]/g')
+          if [ -z "$error_summary" ]; then
+            error_summary=$(tail -n 10 plan-error.log | sed -E 's/([Tt]oken|[Ss]ecret|[Pp]assword|[Aa]uthorization)([=: ]+)[^ ,"]+/\1\2[REDACTED]/g')
+          fi
+          echo "$error_summary" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do echo "::error::$line"; done <<< "$error_summary"
+          exit 1
+
+      - name: Create full plan
+        if: "!inputs.health_only"
+        run: terraform plan -input=false -no-color -out=tfplan
+
+      - name: Summarize resource actions safely
+        shell: bash
+        run: |
+          report=$(terraform show -json tfplan | jq -r '
+            def child($value; $key):
+              if ($value | type) == "object" then $value[$key]
+              elif ($value | type) == "array" then ($value[($key | tonumber)] // false)
+              else false end;
+            def changed_paths($before; $after; $before_sensitive; $after_sensitive; $path):
+              if $before_sensitive == true or $after_sensitive == true then []
+              elif (($before | type) == "object" or ($after | type) == "object") then
+                (((if ($before | type) == "object" then ($before | keys) else [] end)
+                  + (if ($after | type) == "object" then ($after | keys) else [] end)) | unique[]) as $key
+                | changed_paths($before[$key]; $after[$key]; child($before_sensitive; $key); child($after_sensitive; $key); $path + [$key])
+              elif (($before | type) == "array" or ($after | type) == "array") then
+                ([range(0; ([($before | length), ($after | length)] | max))][]) as $index
+                | changed_paths($before[$index]; $after[$index]; child($before_sensitive; ($index | tostring)); child($after_sensitive; ($index | tostring)); $path + [($index | tostring)])
+              elif $before != $after then [$path | join(".")]
+              else [] end;
+            [.resource_changes[]?] as $changes
+            | ([ $changes[] | select(.change.importing != null) ] | length) as $imports
+            | ([ $changes[] | select(.change.importing == null and .change.actions == ["create"]) ] | length) as $creates
+            | ([ $changes[] | select(.change.importing == null and .change.actions == ["update"]) ] | length) as $updates
+            | ([ $changes[] | select(.change.importing == null and .change.actions == ["delete"]) ] | length) as $deletes
+            | ([ $changes[] | select(.change.importing == null and ((.change.actions | index("create")) != null) and ((.change.actions | index("delete")) != null)) ] | length) as $replaces
+            | ([ $changes[] | select(.change.importing != null or .change.actions != ["no-op"]) | "\(.address):\(.change.actions | join(","))\(if .change.importing != null then "(import)" else "" end)" ] | join("; ")) as $details
+            | ([ $changes[] | select(.change.importing == null and .change.actions != ["no-op"]) | "\(.address) changed_paths=\(([changed_paths(.change.before; .change.after; .change.before_sensitive; .change.after_sensitive; [])[]] | unique | join(",")))" ] | join("; ")) as $paths
+            | "Imports=\($imports), creates=\($creates), updates=\($updates), deletes=\($deletes), replacements=\($replaces). \($details) Paths: \($paths)"
+          ')
+          echo "$report" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Terraform plan::$report"
+
+      - name: Apply reviewed plan
+        if: inputs.apply
+        run: terraform apply -input=false -no-color tfplan

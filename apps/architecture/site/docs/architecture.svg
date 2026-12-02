@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="920" viewBox="0 0 1440 920" role="img" aria-labelledby="title desc">
+  <title id="title">GDLabs Cloudflare reference architecture</title>
+  <desc id="desc">A visitor request resolves through DNS, reaches Cloudflare edge, and is served by static assets or optional Worker logic. GitHub feeds a build and versioned deployment. Optional storage bindings connect to Worker code.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#18191f"/><stop offset="1" stop-color="#101114"/></linearGradient>
+    <linearGradient id="accent" x2="1" y2="1"><stop stop-color="#4ade80"/><stop offset="1" stop-color="#22c55e"/></linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 8 4 0 8z" fill="#22c55e"/></marker>
+    <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 8 4 0 8z" fill="#38bdf8"/></marker>
+    <style>
+      .title{font:700 34px 'Arial',sans-serif;fill:#f8fafc;letter-spacing:-1px}.subtitle{font:14px 'Arial',sans-serif;fill:#94a3b8}.section{font:700 12px monospace;fill:#4ade80;letter-spacing:2px}.box{fill:#1e2027;stroke:#282a35;stroke-width:1.3}.box2{fill:#242731;stroke:#38bdf8;stroke-width:1.3}.box3{fill:#1e2027;stroke:#22c55e;stroke-width:1.5}.optional{fill:#1e2027;stroke:#38bdf8;stroke-width:1.2;stroke-dasharray:6 5}.label{font:700 16px 'Arial',sans-serif;fill:#f8fafc}.small{font:12px 'Arial',sans-serif;fill:#94a3b8}.tiny{font:10px monospace;fill:#64748b;letter-spacing:1px}.arrow{fill:none;stroke:#22c55e;stroke-width:2;marker-end:url(#arrow)}.arrowBlue{fill:none;stroke:#38bdf8;stroke-width:1.7;marker-end:url(#arrowBlue)}.dashed{stroke-dasharray:5 6}.num{font:700 11px monospace;fill:#22c55e}.pill{fill:#163323}.pilltext{font:10px monospace;fill:#4ade80}
+    </style>
+  </defs>
+  <rect width="1440" height="920" fill="url(#bg)"/>
+  <path d="M0 111H1440M0 761H1440" stroke="#282a35" stroke-opacity=".25"/>
+  <text x="88" y="54" class="section">GDLABS / SYSTEM BLUEPRINT 01</text>
+  <text x="88" y="96" class="title">Cloudflare reference architecture</text>
+  <text x="770" y="90" class="subtitle">Proposed foundation · static-first · app-specific services remain optional</text>
+
+  <text x="88" y="157" class="section">A / DOMAIN CONTROL PLANE</text>
+  <rect x="88" y="180" width="220" height="78" rx="4" class="box"/>
+  <text x="110" y="211" class="label">Registrar</text><text x="110" y="236" class="small">Registration + delegation</text>
+  <path d="M308 219h74" class="arrowBlue"/>
+  <rect x="390" y="180" width="248" height="78" rx="4" class="box2"/>
+  <text x="414" y="211" class="label">Cloudflare DNS zone</text><text x="414" y="236" class="small">Authoritative records · DNSSEC*</text>
+  <path d="M638 219h73" class="arrowBlue"/>
+  <rect x="719" y="180" width="230" height="78" rx="4" class="box"/>
+  <text x="743" y="211" class="label">Recursive resolver</text><text x="743" y="236" class="small">Finds the answer for a hostname</text>
+  <text x="1000" y="210" class="small">DNS config helps locate the edge.</text><text x="1000" y="234" class="small">Registrar is not in the request path.</text>
+
+  <text x="88" y="319" class="section">B / VISITOR REQUEST PLANE</text>
+  <rect x="88" y="355" width="190" height="116" rx="4" class="box"/>
+  <text x="110" y="389" class="num">01</text><text x="110" y="419" class="label">Browser</text><text x="110" y="444" class="small">HTTPS request</text>
+  <path d="M278 412h98" class="arrow"/>
+  <rect x="386" y="355" width="258" height="116" rx="4" class="box3"/>
+  <text x="408" y="389" class="num">02</text><text x="408" y="419" class="label">Cloudflare edge</text><text x="408" y="444" class="small">TLS · configured controls · routing</text>
+  <path d="M644 394h88" class="arrow"/><text x="654" y="378" class="tiny">STATIC PATH</text>
+  <rect x="742" y="342" width="270" height="98" rx="4" class="box2"/>
+  <text x="764" y="376" class="num">03A</text><text x="764" y="403" class="label">Workers Static Assets</text><text x="764" y="425" class="small">HTML · CSS · JS · images</text>
+  <path d="M1012 390h80" class="arrowBlue"/>
+  <rect x="1102" y="355" width="246" height="116" rx="4" class="box"/>
+  <text x="1124" y="389" class="num">04</text><text x="1124" y="419" class="label">Response</text><text x="1124" y="444" class="small">Returned close to visitor</text>
+  <path d="M644 439h88" class="arrow dashed"/><text x="654" y="465" class="tiny">DYNAMIC ROUTE</text>
+  <rect x="742" y="461" width="270" height="98" rx="4" class="box3"/>
+  <text x="764" y="495" class="num">03B · OPTIONAL</text><text x="764" y="522" class="label">Worker API / route handler</text><text x="764" y="544" class="small">Validation · domain logic · response</text>
+  <path d="M1012 510h80" class="arrow"/>
+  <rect x="1102" y="491" width="246" height="78" rx="4" class="box"/>
+  <text x="1124" y="522" class="label">Application response</text><text x="1124" y="547" class="small">JSON or server-rendered content</text>
+  <path d="M878 559v68" class="arrowBlue dashed"/>
+  <rect x="542" y="640" width="684" height="78" rx="4" class="optional"/>
+  <text x="567" y="672" class="label">Optional explicit bindings</text><text x="567" y="697" class="small">D1 · relational data     R2 · object files     KV · read-heavy values     Queues · background work</text>
+  <text x="88" y="665" class="small">Only proxied web records pass through</text><text x="88" y="688" class="small">edge controls such as WAF/cache rules.</text>
+
+  <text x="88" y="812" class="section">C / DELIVERY PLANE</text>
+  <rect x="88" y="834" width="200" height="60" rx="4" class="box"/><text x="110" y="870" class="label">GitHub source</text>
+  <path d="M288 864h107" class="arrowBlue"/>
+  <rect x="406" y="834" width="200" height="60" rx="4" class="box"/><text x="428" y="870" class="label">Build &amp; validate</text>
+  <path d="M606 864h107" class="arrowBlue"/>
+  <rect x="724" y="834" width="245" height="60" rx="4" class="box2"/><text x="746" y="870" class="label">Version + asset manifest</text>
+  <path d="M969 864h107" class="arrowBlue"/>
+  <rect x="1087" y="834" width="261" height="60" rx="4" class="box3"/><text x="1109" y="870" class="label">Cloudflare deployment</text>
+  <text x="1110" y="905" class="tiny">* DNSSEC state must be verified in the account.</text>
+</svg>
